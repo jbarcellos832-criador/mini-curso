@@ -285,6 +285,26 @@
     padding: 7px 12px;
     border-radius: 8px;
   }
+  .yt-embed-wrap { position: relative; width: 100%; aspect-ratio: 16/9; background: #000; }
+  .yt-embed-wrap iframe { width: 100%; height: 100%; border: 0; display: block; pointer-events: none; }
+  .yt-embed-toggle {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: transparent;
+    border: 0; cursor: pointer; padding: 0;
+  }
+  .yt-embed-toggle .yt-embed-btn {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.95);
+    color: #0a0a0a;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    transition: opacity .15s ease;
+  }
+  .yt-embed-toggle.playing .yt-embed-btn { opacity: 0; }
+  .yt-embed-toggle.playing:hover .yt-embed-btn { opacity: 1; }
+  .yt-embed-toggle:not(.playing) { background: rgba(0,0,0,0.15); }
   .lesson-detail-empty {
     background: #141414;
     border: 1px dashed #262626;
@@ -998,6 +1018,44 @@ function renderModules() {
   });
 }
 
+let ytApiPromise = null;
+function loadYtApi() {
+  if (ytApiPromise) return ytApiPromise;
+  ytApiPromise = new Promise(resolve => {
+    if (window.YT && window.YT.Player) { resolve(); return; }
+    window.onYouTubeIframeAPIReady = resolve;
+    const tag = document.createElement('script');
+    tag.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(tag);
+  });
+  return ytApiPromise;
+}
+
+function initYtEmbed(playerId, videoId) {
+  loadYtApi().then(() => {
+    const mount = document.getElementById(playerId);
+    const toggle = document.getElementById(playerId + '-toggle');
+    if (!mount || !toggle) return;
+    let player = new YT.Player(playerId, {
+      videoId,
+      playerVars: {
+        controls: 0, disablekb: 1, modestbranding: 1,
+        rel: 0, fs: 0, iv_load_policy: 3, playsinline: 1,
+      },
+      events: {
+        onStateChange: (e) => {
+          toggle.classList.toggle('playing', e.data === YT.PlayerState.PLAYING);
+        },
+      },
+    });
+    toggle.addEventListener('click', () => {
+      const state = player.getPlayerState();
+      if (state === YT.PlayerState.PLAYING) player.pauseVideo();
+      else player.playVideo();
+    });
+  });
+}
+
 function renderLessonDetail(mi, li) {
   const wrap = document.getElementById('modules');
   const mod = modulesData[mi];
@@ -1006,12 +1064,12 @@ function renderLessonDetail(mi, li) {
   const done = doneSet();
   const isDone = done.has(id);
 
+  const ytPlayerId = 'yt-embed-' + id;
   const videoHtml = lesson.youtube
-    ? `<a class="lesson-watch-link" href="https://youtu.be/${lesson.youtube}" target="_blank" rel="noopener">
-        <img src="https://img.youtube.com/vi/${lesson.youtube}/hqdefault.jpg" alt="" onerror="this.style.display='none'">
-        <div class="lesson-watch-play"><span>▶</span></div>
-        <div class="lesson-watch-label">Assistir no YouTube ↗</div>
-      </a>`
+    ? `<div class="yt-embed-wrap">
+        <div id="${ytPlayerId}"></div>
+        <button type="button" class="yt-embed-toggle" id="${ytPlayerId}-toggle"><span class="yt-embed-btn">▶</span></button>
+      </div>`
     : lesson.video
     ? `<video controls src="${lesson.video}"></video>`
     : `<div class="lesson-detail-empty">Vídeo ainda não enviado — assim que chegar, ele aparece aqui.</div>`;
@@ -1033,6 +1091,8 @@ function renderLessonDetail(mi, li) {
     </div>`;
 
   window.scrollTo({ top: 0 });
+
+  if (lesson.youtube) initYtEmbed(ytPlayerId, lesson.youtube);
 
   document.getElementById('lessonBackBtn').addEventListener('click', () => {
     renderModules();
