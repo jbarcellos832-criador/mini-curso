@@ -588,9 +588,50 @@
   .banner-inner { display: flex; align-items: center; justify-content: center; gap: 28px; flex-wrap: wrap; }
   .banner-tile { width: 112px; height: 112px; border-radius: 28px; border: 2px solid #ffd400; background: linear-gradient(160deg, #2b2308, #121212); display: flex; align-items: center; justify-content: center; color: #ffd400; box-shadow: 0 0 40px -8px #ffd400, inset 0 0 24px -8px rgba(255,212,0,.7); }
   .banner-tile svg { width: 52px; height: 52px; }
-  .banner-title { font-size: 112px; line-height: .95; font-weight: 800; letter-spacing: -0.02em; background: linear-gradient(180deg, #fff, #e8c860); -webkit-background-clip: text; background-clip: text; color: transparent; text-align: left; }
+  .banner-title { font-size: clamp(32px, 5.2vw, 56px); line-height: 1.05; font-weight: 800; letter-spacing: -0.01em; background: linear-gradient(180deg, #fff, #e8c860); -webkit-background-clip: text; background-clip: text; color: transparent; text-align: left; white-space: nowrap; }
   .banner-sub { font-size: 15px; font-weight: 700; letter-spacing: .42em; text-transform: uppercase; color: #9a9a9a; text-align: left; margin-top: 6px; }
   .banner-tag { position: relative; z-index: 1; font-size: 14.5px; color: #9a9a9a; max-width: 560px; line-height: 1.6; }
+
+  .flow-strip {
+    position: relative; z-index: 1; width: 100%; max-width: 680px; margin-top: 10px;
+    background: linear-gradient(160deg, #1a1a1a, #0f0f0f);
+    border: 1px solid rgba(255,212,0,.22);
+    border-radius: 18px;
+    padding: 20px 22px 18px;
+  }
+  .flow-badge {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+    color: #8fe3b0; background: rgba(60,200,130,.12); border: 1px solid rgba(60,200,130,.35);
+    border-radius: 999px; padding: 5px 12px; margin-bottom: 16px;
+  }
+  .flow-dot { width: 7px; height: 7px; border-radius: 50%; background: #3cc882; box-shadow: 0 0 8px #3cc882; }
+  .flow-steps { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .flow-step { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; min-width: 92px; }
+  .flow-icon {
+    width: 48px; height: 48px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    border: 2px solid rgba(255,212,0,.3); color: #e8c860;
+    background: radial-gradient(circle, rgba(255,212,0,.08), transparent 70%);
+    transition: border-color .2s, box-shadow .2s, color .2s;
+  }
+  .flow-icon svg { width: 22px; height: 22px; }
+  .flow-step-active .flow-icon { border-color: #ffd400; color: #ffd400; box-shadow: 0 0 18px -2px rgba(255,212,0,.65); }
+  .flow-text { display: flex; flex-direction: column; }
+  .flow-text strong { font-size: 12.5px; color: #e9e9e9; font-weight: 700; }
+  .flow-text span { font-size: 10.5px; color: #777; margin-top: 2px; }
+  .flow-line { flex: 1; height: 2px; background: rgba(255,212,0,.18); position: relative; border-radius: 2px; overflow: hidden; margin-bottom: 36px; min-width: 24px; }
+  .flow-pulse {
+    position: absolute; top: 0; left: -40%; width: 40%; height: 100%;
+    background: linear-gradient(90deg, transparent, #ffd400, transparent);
+    animation: flowPulse 2.2s ease-in-out infinite;
+  }
+  @keyframes flowPulse { 0% { left: -40%; } 100% { left: 100%; } }
+  @media (max-width: 640px) {
+    .flow-steps { gap: 2px; }
+    .flow-step { min-width: 0; }
+    .flow-text span { display: none; }
+  }
   .modules-label { display: flex; align-items: center; gap: 14px; font-size: 20px; letter-spacing: .1em; margin-bottom: 22px; }
   .modules-label::before { content: ''; width: 4px; height: 24px; border-radius: 2px; background: #ffd400; box-shadow: 0 0 12px #ffd400; flex-shrink: 0; }
   .modules-label::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(255,212,0,.5), transparent); }
@@ -615,7 +656,7 @@
   .mod-card.locked .mod-card-title { color: #7a7a7a; }
   .mod-card-open { color: #e8c860; }
   .module-header-icon { background: linear-gradient(160deg, #2b2308, #121212); border-color: rgba(255,212,0,.5); color: #ffd400; box-shadow: 0 0 24px -8px #ffd400; }
-  @media (max-width: 900px) { .main { padding: 92px 16px 50px; } .topbar { padding: 0 16px; } .banner-title { font-size: 72px; } .banner-tile { width: 84px; height: 84px; border-radius: 22px; } .banner-tile svg { width: 40px; height: 40px; } .banner-sub { letter-spacing: .28em; font-size: 12px; } }
+  @media (max-width: 900px) { .main { padding: 92px 16px 50px; } .topbar { padding: 0 16px; } .banner-title { font-size: clamp(24px, 7vw, 36px); } .banner-tile { width: 84px; height: 84px; border-radius: 22px; } .banner-tile svg { width: 40px; height: 40px; } .banner-sub { letter-spacing: .28em; font-size: 12px; } }
 
   /* ───── ABA LATERAL FIXA + CONTEÚDO CENTRALIZADO ───── */
   @media (min-width: 901px) {
@@ -716,9 +757,29 @@
       <section class="banner">
         <div class="banner-inner">
           <div class="banner-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M9 21v-6h6v6"/></svg></div>
-          <div><div class="banner-title">ML</div><div class="banner-sub">Projeto ML · Mini curso</div></div>
+          <div><div class="banner-title">Projeto ML</div><div class="banner-sub">Projeto ML · Mini curso</div></div>
         </div>
         <p class="banner-tag">Aprenda a montar e vender na sua loja marketplace do zero.</p>
+
+        <div class="flow-strip">
+          <div class="flow-badge"><span class="flow-dot"></span>Você vendeu!</div>
+          <div class="flow-steps">
+            <div class="flow-step flow-step-active">
+              <div class="flow-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41 12 22l-9-9V4h9l9 9a2 2 0 0 1 0 2.41z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></div>
+              <div class="flow-text"><strong>Você anuncia</strong><span>produto do catálogo</span></div>
+            </div>
+            <div class="flow-line"><span class="flow-pulse"></span></div>
+            <div class="flow-step">
+              <div class="flow-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></div>
+              <div class="flow-text"><strong>Fornecedor envia</strong><span>separa e despacha</span></div>
+            </div>
+            <div class="flow-line"><span class="flow-pulse" style="animation-delay:.6s"></span></div>
+            <div class="flow-step">
+              <div class="flow-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg></div>
+              <div class="flow-text"><strong>Você recebe</strong><span>pagamento da venda</span></div>
+            </div>
+          </div>
+        </div>
       </section>
 
       <div class="modules-label">Módulos do curso</div>
