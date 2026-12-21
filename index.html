@@ -682,6 +682,143 @@
   
   #page-provas .wa-wrap { max-width: 520px; margin: 0; }
 </style>
+<style id="hero-fx">
+/* ===== HERO FX — movimento e acabamento do banner ===== */
+
+/* borda com brilho girando em volta do banner */
+@property --fx-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.banner::before {
+  content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  border-radius: inherit; padding: 1.5px;
+  background: conic-gradient(from var(--fx-a), transparent 0 62%, rgba(91,155,255,.15) 74%, #8db8ff 88%, rgba(91,155,255,.15) 96%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: fxSpin 9s linear infinite;
+}
+@keyframes fxSpin { to { --fx-a: 360deg; } }
+
+/* camada de fundo: aurora + grade + partículas */
+.fx-layer { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; border-radius: inherit; }
+.fx-blob { position: absolute; border-radius: 50%; filter: blur(70px); will-change: transform; }
+.fx-blob.b1 { width: 380px; height: 380px; left: -80px; top: -120px; background: rgba(42,98,240,.34); animation: fxDrift1 15s ease-in-out infinite alternate; }
+.fx-blob.b2 { width: 420px; height: 320px; right: -60px; bottom: -140px; background: rgba(59,130,255,.26); animation: fxDrift2 18s ease-in-out infinite alternate; }
+@keyframes fxDrift1 { to { transform: translate(180px, 90px) scale(1.15); } }
+@keyframes fxDrift2 { to { transform: translate(-200px, -60px) scale(1.2); } }
+.fx-grid {
+  position: absolute; inset: 0;
+  background-image: linear-gradient(rgba(91,155,255,.09) 1px, transparent 1px), linear-gradient(90deg, rgba(91,155,255,.09) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 80% at 50% 50%, #000 15%, transparent 75%);
+          mask-image: radial-gradient(ellipse 70% 80% at 50% 50%, #000 15%, transparent 75%);
+  animation: fxGrid 14s linear infinite;
+}
+@keyframes fxGrid { to { background-position: 44px 44px; } }
+.fx-dots { position: absolute; inset: 0; }
+.fx-dots i {
+  position: absolute; bottom: -8px; border-radius: 50%; background: #8db8ff; opacity: 0;
+  box-shadow: 0 0 8px 1px rgba(91,155,255,.8);
+  animation: fxRise linear infinite;
+}
+@keyframes fxRise {
+  0% { transform: translate3d(0,0,0); opacity: 0; }
+  12% { opacity: .9; }
+  80% { opacity: .45; }
+  100% { transform: translate3d(var(--dx, 12px), -360px, 0); opacity: 0; }
+}
+
+/* título: tamanho, brilho e reflexo passando */
+.banner-title-sm {
+  font-size: clamp(28px, 3.4vw, 34px);
+  /* cor original do curso: degradê branco para azul-claro, com um reflexo de luz passando */
+  background-image:
+    linear-gradient(105deg, transparent 40%, rgba(255,255,255,.95) 50%, transparent 60%),
+    linear-gradient(180deg, #fff, #8db8ff);
+  background-size: 260% 100%, 100% 100%;
+  background-repeat: no-repeat;
+  background-position: 100% 0, 0 0;
+  -webkit-text-stroke: 0;
+  filter: none;
+  /* espelho embaixo */
+  -webkit-box-reflect: below -2px linear-gradient(transparent 50%, rgba(255,255,255,.3));
+  animation: fxShine 5s ease-in-out infinite;
+}
+@keyframes fxShine {
+  0%, 35% { background-position: 100% 0, 0 0; }
+  85%, 100% { background-position: 0% 0, 0 0; }
+}
+.banner-tag { color: #a9b8d6; margin-top: 26px; }
+
+/* entrada suave */
+.banner-left { animation: fxUp .9s cubic-bezier(.2,.7,.2,1) both; }
+.flow-strip { animation: fxFade 1s ease .15s both, fxFloat 7s ease-in-out 1.2s infinite; }
+@keyframes fxUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes fxFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fxFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+/* painel do fluxo: vidro azul (sem o cinza que deixava o canto marrom) */
+.flow-strip {
+  background: linear-gradient(160deg, rgba(16,34,70,.82), rgba(5,11,23,.92));
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border: 1px solid rgba(120,165,255,.24);
+  box-shadow: 0 24px 60px -28px rgba(42,98,240,.7), inset 0 1px 0 rgba(255,255,255,.06);
+}
+.flow-strip::before {
+  content: ''; position: absolute; left: 12%; right: 12%; top: -1px; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(141,184,255,.95), transparent); opacity: .75;
+}
+.flow-text strong { color: #f2f6ff; }
+.flow-text span { color: #8296bb; }
+
+/* fluxo: os 3 passos acendem em sequência, num ciclo de 6s */
+.flow-icon { position: relative; }
+.flow-steps .flow-step-active .flow-icon { border-color: rgba(91,155,255,.3); color: #8db8ff; box-shadow: none; }
+.flow-step .flow-icon { animation: fxStep 6s ease-in-out infinite; }
+.flow-step:nth-child(3) .flow-icon { animation-delay: 2s; }
+.flow-step:nth-child(5) .flow-icon { animation-name: fxStepGreen; animation-delay: 4s; }
+@keyframes fxStep {
+  0% { border-color: rgba(91,155,255,.3); color: #8db8ff; box-shadow: 0 0 0 0 rgba(91,155,255,0); transform: scale(1); }
+  6%, 28% { border-color: #5b9bff; color: #fff; box-shadow: 0 0 24px -2px rgba(91,155,255,.85), inset 0 0 14px rgba(91,155,255,.35); transform: scale(1.09); }
+  38%, 100% { border-color: rgba(91,155,255,.3); color: #8db8ff; box-shadow: 0 0 0 0 rgba(91,155,255,0); transform: scale(1); }
+}
+@keyframes fxStepGreen {
+  0% { border-color: rgba(91,155,255,.3); color: #8db8ff; box-shadow: 0 0 0 0 rgba(60,200,130,0); transform: scale(1); }
+  6%, 28% { border-color: #3cc882; color: #b6f3cf; box-shadow: 0 0 24px -2px rgba(60,200,130,.85), inset 0 0 14px rgba(60,200,130,.3); transform: scale(1.09); }
+  38%, 100% { border-color: rgba(91,155,255,.3); color: #8db8ff; box-shadow: 0 0 0 0 rgba(60,200,130,0); transform: scale(1); }
+}
+.flow-step:nth-child(5) .flow-icon::after {
+  content: ''; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid #3cc882; opacity: 0;
+  animation: fxRing 6s ease-out 4s infinite;
+}
+@keyframes fxRing { 0% { opacity: .9; transform: scale(1); } 16%, 100% { opacity: 0; transform: scale(1.75); } }
+
+/* ícones mexendo quando acendem */
+.flow-icon svg { transform-origin: 50% 50%; }
+.flow-step:nth-child(1) .flow-icon svg { animation: fxTag 6s ease-in-out infinite; }
+.flow-step:nth-child(3) .flow-icon svg { animation: fxTruck 6s ease-in-out 2s infinite; }
+.flow-step:nth-child(5) .flow-icon svg { animation: fxPop 6s ease-in-out 4s infinite; }
+@keyframes fxTag { 0%, 30%, 100% { transform: rotate(0); } 10% { transform: rotate(-16deg); } 19% { transform: rotate(10deg); } }
+@keyframes fxTruck { 0%, 38%, 100% { transform: translateX(0); } 10% { transform: translateX(-4px); } 26% { transform: translateX(4px); } }
+@keyframes fxPop { 0%, 32%, 100% { transform: scale(1); } 10% { transform: scale(1.28); } 20% { transform: scale(.94); } }
+
+/* pulso viajando de um passo ao outro, na hora certa */
+.flow-line { background: rgba(91,155,255,.16); }
+.flow-pulse { width: 46%; animation: fxTravel 6s ease-in-out infinite; animation-delay: 1.2s; }
+.flow-line .flow-pulse[style] { animation-delay: 3.2s !important; }
+@keyframes fxTravel { 0% { left: -46%; } 14% { left: 100%; } 100% { left: 100%; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .banner::before, .banner-inner > div::before, .fx-blob, .fx-grid, .fx-dots i, .banner-title-sm, .banner-left, .flow-strip,
+  .flow-step .flow-icon, .flow-icon svg, .flow-icon::after, .flow-pulse { animation: none !important; }
+  .fx-dots { display: none; }
+}
+</style>
+<style id="nav-off">
+/* ===== menu lateral removido: só ficam os módulos e as aulas ===== */
+.sidebar, #menuBtn, .mobile-menu-btn, #mobileBackdrop { display: none !important; }
+.main { margin-left: 0 !important; }
+.topbar { padding-left: 32px; }
+.topbar-brand { cursor: pointer; }
+</style>
 </head>
 <body>
 
@@ -760,6 +897,7 @@
 
     <div id="page-home">
       <section class="banner">
+        <div class="fx-layer" aria-hidden="true"><i class="fx-blob b1"></i><i class="fx-blob b2"></i><i class="fx-grid"></i><span class="fx-dots"></span></div>
         <div class="banner-row">
           <div class="banner-left">
             <div class="banner-inner">
@@ -796,7 +934,7 @@
         <div class="hero-eyebrow">Continue de onde parou</div>
         <div class="hero-title">Vamos começar</div>
         <div class="hero-sub">Um mini curso rápido pra você criar sua loja, escolher produtos com IA e vender todos os dias no marketplace.</div>
-        <button type="button" class="hero-btn" data-goto="modules">
+        <button type="button" class="hero-btn" data-scroll="grid">
           Continuar assistindo <span>→</span>
         </button>
       </div>
@@ -1346,5 +1484,27 @@ document.getElementById('loginForm').addEventListener('submit', (e) => {
 });
 </script>
 
+<script>
+(function () {
+  var box = document.querySelector('.banner .fx-dots');
+  if (!box || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  for (var i = 0; i < 22; i++) {
+    var s = document.createElement('i');
+    var size = 1.5 + Math.random() * 2.5;
+    s.style.cssText = 'left:' + (Math.random() * 100).toFixed(1) + '%;width:' + size.toFixed(1) + 'px;height:' + size.toFixed(1) +
+      'px;--dx:' + (Math.random() * 50 - 25).toFixed(0) + 'px;animation-duration:' + (9 + Math.random() * 10).toFixed(1) +
+      's;animation-delay:-' + (Math.random() * 18).toFixed(1) + 's';
+    box.appendChild(s);
+  }
+})();
+try{
+var b=document.querySelector('.topbar-brand');if(b)b.addEventListener('click',function(){goToPage('home')});
+document.addEventListener('click',function(e){
+  if(e.target.closest&&e.target.closest('#moduleBackBtn')){setTimeout(function(){goToPage('home')},0);}
+  var hb=e.target.closest&&e.target.closest('[data-scroll="grid"]');
+  if(hb){var g=document.getElementById('moduleGridHome');if(g)g.scrollIntoView({behavior:'smooth',block:'center'});}
+});
+}catch(e){}
+</script>
 </body>
 </html>
